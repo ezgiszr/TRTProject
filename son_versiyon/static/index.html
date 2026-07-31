@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stajyer · Belge Asistanı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ---------- Tasarim tokenlari (handoff'taki tabloyla birebir) ---------- */
+    :root {
+      --primary: #e8632e;
+      --primary-hover: #c44d1e;
+      --primary-soft: #fcefe7;
+      --avatar-soft: #fbe0d1;
+      --text: #2a1c15;
+      --text-muted: #6e5a50;
+      --text-subtle: #a79289;
+      --text-body-alt: #344054;
+      --surface: #ffffff;
+      --surface-alt: #fefaf7;
+      --surface-muted: #fdf7f3;
+      --page-bg: #faf6f3;
+      --border: #ede3dc;
+      --border-soft: #f2e8e1;
+      --border-strong: #dfcec3;
+      --segment-bg: #f2e6de;
+      --success: #17795e;
+      --danger: #b42318;
+      --gecis: 120ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Sayfa: max 1200px, ortalanmis */
+    .sayfa {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    /* ---------- Ortak header ---------- */
+    .ust-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 4px 16px;
+    }
+
+    .logo-baslik {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* Maskot: stajyer.png yoksa turuncu daire + bas harf gorunur (yedek) */
+    .maskot {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--avatar-soft);
+      color: var(--primary);
+      font-weight: 600;
+      flex: none;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .maskot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .maskot-34 {
+      width: 34px;
+      height: 34px;
+      font-size: 14px;
+    }
+
+    .maskot-46 {
+      width: 46px;
+      height: 46px;
+      font-size: 18px;
+    }
+
+    .maskot-28 {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    /* Segment kontrol (sekme degistirici) */
+    .segment {
+      display: flex;
+      gap: 4px;
+      background: var(--segment-bg);
+      border-radius: 8px;
+      padding: 3px;
+      margin-left: 12px;
+    }
+
+    .segment button {
+      padding: 7px 16px;
+      border: 0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background var(--gecis), color var(--gecis);
+    }
+
+    .segment button.aktif {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .segment button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .kullanici {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kullanici-ad {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .kullanici-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--avatar-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ---------- Icerik gridi ---------- */
+    .icerik {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .kart {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* ---------- Sol panel: gecmis ---------- */
+    .gecmis-panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-birincil {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      transition: background var(--gecis);
+    }
+
+    .btn-birincil:hover {
+      background: var(--primary-hover);
+    }
+
+    .bolum-etiket {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      padding: 4px;
+    }
+
+    .gecmis-bos {
+      font-size: 12px;
+      color: var(--text-subtle);
+      padding: 6px 10px;
+    }
+
+    /* Panelin kendisi flex; liste ayri bir kap oldugu icin bosluklari
+       burada tekrar tanimliyoruz. */
+    #gecmisListe {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gecmis-oge {
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background var(--gecis), color var(--gecis);
+      /* Uzun baslik paneli genisletmesin, uc nokta ile kesilsin. */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gecmis-oge:hover {
+      background: var(--surface-muted);
+    }
+
+    .gecmis-oge.aktif {
+      background: var(--primary-soft);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ---------- Sag panel: sohbet ---------- */
+    .sohbet-kart {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mesajlar {
+      height: 508px;
+      overflow-y: auto;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Karsilama blogu */
+    .karsilama-satir {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .karsilama-baslik {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .karsilama-alt {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-top: 8px;
+    }
+
+    .oneriler {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .oneri-cip {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-body-alt);
+      transition: border-color var(--gecis), color var(--gecis);
+    }
+
+    .oneri-cip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Kullanici mesaji (saga hizali) */
+    .mesaj-kullanici {
+      align-self: flex-end;
+      max-width: 480px;
+      padding: 11px 15px;
+      border-radius: 12px 12px 3px 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Asistan yaniti (sola hizali) */
+    .mesaj-asistan {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .balon {
+      flex: 1;
+      max-width: 600px;
+      padding: 15px 17px;
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 12px 3px;
+      background: var(--surface-alt);
+    }
+
+    .balon-govde {
+      font-size: 13.5px;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .balon-govde strong {
+      font-weight: 600;
+    }
+
+    /* Kaynak cipleri */
+    .kaynaklar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .kaynak-cip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text-body-alt);
+      text-decoration: none;
+    }
+
+    .kaynak-tur {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .kaynak-yok {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* Geri bildirim satiri */
+    .geri-bildirim {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .gb-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text-body-alt);
+      transition: color var(--gecis), border-color var(--gecis);
+    }
+
+    .gb-btn[data-oy="iyi"]:hover {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .gb-btn[data-oy="kotu"]:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Yukleniyor: 3 nokta animasyonu */
+    .yaziyor {
+      display: flex;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .yaziyor span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-subtle);
+      animation: zipla 1s infinite ease-in-out;
+    }
+
+    .yaziyor span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .yaziyor span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes zipla {
+
+      0%,
+      60%,
+      100% {
+        opacity: 0.35;
+        transform: translateY(0);
+      }
+
+      30% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+
+    /* ---------- Giris alani ---------- */
+    .giris-alani {
+      border-top: 1px solid var(--border-soft);
+      padding: 14px 24px 16px;
+    }
+
+    .giris-kutu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px 4px 4px 14px;
+    }
+
+    .giris-kutu input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      padding: 9px 0;
+    }
+
+    .giris-kutu input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .btn-gonder {
+      padding: 9px 18px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background var(--gecis);
+    }
+
+    .btn-gonder:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-gonder:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .dipnot {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+    }
+
+    /* ---------- Responsive (<1024px) ---------- */
+    @media (max-width: 1023px) {
+      .icerik {
+        grid-template-columns: 1fr;
+      }
+
+      .gecmis-panel {
+        display: none;
+      }
+
+      .mesajlar {
+        height: auto;
+        flex: 1;
+        min-height: 60dvh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sayfa">
+    <!-- ---------- Ortak header ---------- -->
+    <header class="ust-bar">
+      <span class="maskot maskot-34">S<img src="/static/stajyer.png" alt="" onerror="this.remove()" /></span>
+      <span class="logo-baslik">Stajyer · Belge Asistanı</span>
+
+      <div class="segment">
+        <button class="aktif">Asistan</button>
+        <button id="sekmeYonetim">Yönetim</button>
+      </div>
+
+      <div class="kullanici">
+        <span class="kullanici-ad" id="kullaniciAd"></span>
+        <span class="kullanici-avatar" id="kullaniciAvatar"></span>
+      </div>
+    </header>
+
+    <!-- ---------- Icerik ---------- -->
+    <div class="icerik">
+      <!-- Sol: gecmis -->
+      <aside class="kart gecmis-panel">
+        <button class="btn-birincil" id="btnYeniSoru">+ Yeni soru</button>
+        <div class="bolum-etiket">Geçmiş</div>
+        <!-- Sohbet listesi localStorage'dan gelir; sohbetleriCiz() doldurur. -->
+        <div id="gecmisListe"></div>
+        <div class="gecmis-bos" id="gecmisBos">Kayıtlı sohbet yok.</div>
+      </aside>
+
+      <!-- Sag: sohbet -->
+      <section class="kart sohbet-kart">
+        <div class="mesajlar" id="mesajlar"></div>
+
+        <div class="giris-alani">
+          <form class="giris-kutu" id="soruFormu">
+            <input id="soruInput" type="text" placeholder="Bir soru yaz…" autocomplete="off" />
+            <button class="btn-gonder" id="btnGonder" type="submit">Gönder</button>
+          </form>
+          <div class="dipnot">
+            Yanıtlar yalnızca yüklenmiş şirket belgelerinden üretilir.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Durum (state) ----------
+    const KULLANICI = { ad: "Ezgi İşgüzar", basHarfler: "Eİ" };
+
+    const ONERILER = [
+      "Yıllık izin hakkım ne kadar?",
+      "Masraf limitleri nedir?",
+      "Hibrit çalışma kuralları neler?",
+      "Donanım talebi nasıl açılır?",
+    ];
+
+    // Sohbetler TARAYICIDA yasar (localStorage); sunucuda hicbir kayit tutulmaz.
+    // Depoda butun sohbetler durur, ama /sor istegine YALNIZCA acik olan
+    // sohbetin mesajlari girer -> baska bir sohbetin gecmisi prompt'a karisamaz.
+    //   sohbet : { id, baslik, guncelleme, mesajlar: [] }
+    //   mesaj  : { rol: 'user'|'assistant', metin, kaynaklar: [], geribildirim }
+    const DEPO_ANAHTARI = "stajyer.sohbetler.v1";
+    const BASLIK_UZUNLUK = 42;
+
+    let sohbetler = [];
+    let aktifId = null; // null -> henuz ilk sorusu sorulmamis yeni sohbet
+    let mesajlar = []; // aktif sohbetin mesaj dizisi (ayni nesne, kopya degil)
+    let bekliyor = false;
+
+    const mesajlarEl = document.getElementById("mesajlar");
+    const soruInput = document.getElementById("soruInput");
+    const btnGonder = document.getElementById("btnGonder");
+    const gecmisListeEl = document.getElementById("gecmisListe");
+    const gecmisBosEl = document.getElementById("gecmisBos");
+
+    document.getElementById("kullaniciAd").textContent = KULLANICI.ad;
+    document.getElementById("kullaniciAvatar").textContent = KULLANICI.basHarfler;
+
+    // ---------- Yardimcilar ----------
+    // Model ciktisini HTML'e basmadan once kacir (guvenlik).
+    function kacis(metin) {
+      const d = document.createElement("div");
+      d.textContent = metin ?? "";
+      // Tirnak da kacirilsin ki HTML ozniteligi icinde de guvenli olsun.
+      return d.innerHTML.replace(/"/g, "&quot;");
+    }
+
+    // ---------- Sohbet deposu ----------
+    function kaydet() {
+      const s = sohbetler.find((x) => x.id === aktifId);
+      if (s) s.guncelleme = Date.now();
+      try {
+        localStorage.setItem(DEPO_ANAHTARI, JSON.stringify(sohbetler));
+      } catch (hata) {
+        // Kota doldu (ya da depo kapali). Uygulamayi durdurmak yerine en eski
+        // sohbeti dusurup bir kez daha dene; hala olmuyorsa sessizce vazgec.
+        if (sohbetler.length > 1) {
+          const enEski = sohbetler.reduce((a, b) =>
+            a.guncelleme < b.guncelleme ? a : b
+          );
+          sohbetler = sohbetler.filter((x) => x !== enEski);
+          kaydet();
+        }
+      }
+    }
+
+    function yukle() {
+      let ham;
+      try {
+        ham = JSON.parse(localStorage.getItem(DEPO_ANAHTARI) || "[]");
+      } catch (hata) {
+        ham = []; // bozuk ya da elle degistirilmis kayit -> bos basla
+      }
+      if (!Array.isArray(ham)) ham = [];
+
+      // Depodan gelen veriye guvenme: beklenen alanlari kendimiz kuruyoruz ki
+      // eksik bir alan cizim sirasinda hata firlatmasin.
+      sohbetler = ham
+        .filter((s) => s && Array.isArray(s.mesajlar))
+        .map((s) => ({
+          id: String(s.id),
+          baslik: String(s.baslik || "Başlıksız"),
+          guncelleme: Number(s.guncelleme) || 0,
+          mesajlar: s.mesajlar
+            .filter((m) => m && typeof m.metin === "string")
+            .map((m) => ({
+              rol: m.rol === "assistant" ? "assistant" : "user",
+              metin: m.metin,
+              kaynaklar: Array.isArray(m.kaynaklar) ? m.kaynaklar : [],
+              geribildirim: m.geribildirim || null,
+            })),
+        }));
+
+      // En son dokunulan sohbetle ac -> yenilemede kaldigi yerden devam eder.
+      const enSon = sirali()[0];
+      if (enSon) {
+        aktifId = enSon.id;
+        mesajlar = enSon.mesajlar;
+      }
+    }
+
+    function sirali() {
+      return [...sohbetler].sort((a, b) => b.guncelleme - a.guncelleme);
+    }
+
+    // Baslik ilk sorudan uretiliyor; ayrica bir alan tutmaya gerek yok.
+    function baslikUret(soru) {
+      const temiz = soru.replace(/\s+/g, " ").trim();
+      return temiz.length > BASLIK_UZUNLUK
+        ? temiz.slice(0, BASLIK_UZUNLUK - 1) + "…"
+        : temiz;
+    }
+
+    // Sohbet "+ Yeni soru"da degil ILK SORUDA yaratiliyor: yoksa dugmeye
+    // basip vazgecen kullanici listede bos kayitlar birakirdi.
+    function sohbetBaslat(ilkSoru) {
+      aktifId = String(Date.now());
+      mesajlar = [];
+      sohbetler.push({
+        id: aktifId,
+        baslik: baslikUret(ilkSoru),
+        guncelleme: Date.now(),
+        mesajlar: mesajlar, // ayni dizi: push'lar dogrudan sohbete yaziliyor
+      });
+    }
+
+    // Tasarim: sayisal degerler kalin. Metin zaten kacirilmis olmali.
+    function govdeBicimle(metin) {
+      return kacis(metin)
+        .replace(/\b(\d[\d.,]*)\b/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    // ---------- Cizim ----------
+    function karsilamaHTML() {
+      const cipler = ONERILER.map(
+        (s) => `<button class="oneri-cip" data-soru="${kacis(s)}">${kacis(s)}</button>`
+      ).join("");
+
+      return `
+          <div>
+            <div class="karsilama-satir">
+              <span class="maskot maskot-46">S<img src="/static/stajyer.png" alt="" onerror="this.remove()"></span>
+              <span class="karsilama-baslik">Merhaba ${kacis(
+        KULLANICI.ad.split(" ")[0]
+      )}, ne öğrenmek istiyorsun?</span>
+            </div>
+            <div class="karsilama-alt">
+              Şirket belgelerine dayalı yanıtlar veririm. İzin, masraf, çalışma düzeni ya da
+              teknik kılavuzlarla ilgili sorunu yaz; hangi belgeden geldiğini de gösteririm.
+            </div>
+            <div class="oneriler">${cipler}</div>
+          </div>`;
+    }
+
+    function kaynaklarHTML(kaynaklar) {
+      if (!kaynaklar || kaynaklar.length === 0) {
+        return `<div class="kaynak-yok">Eşleşen kaynak yok</div>`;
+      }
+      const cipler = kaynaklar
+        .map(
+          (k) => `
+            <span class="kaynak-cip">
+              <span class="kaynak-tur">${kacis(k.tur)}</span>${kacis(k.ad)}
+            </span>`
+        )
+        .join("");
+      return `<div class="kaynaklar">${cipler}</div>`;
+    }
+
+    function geriBildirimHTML(mesaj, i) {
+      if (mesaj.geribildirim === "iyi") {
+        return `<div class="geri-bildirim">Teşekkürler.</div>`;
+      }
+      if (mesaj.geribildirim === "kotu") {
+        return `<div class="geri-bildirim">Yöneticiye iletildi.</div>`;
+      }
+      return `
+          <div class="geri-bildirim">
+            <span>Bu yanıt yararlı oldu mu?</span>
+            <button class="gb-btn" data-oy="iyi" data-i="${i}">Yararlı</button>
+            <button class="gb-btn" data-oy="kotu" data-i="${i}">Eksik</button>
+          </div>`;
+    }
+
+    function sohbetleriCiz() {
+      const liste = sirali();
+      gecmisListeEl.innerHTML = liste
+        .map(
+          (s) => `<button class="gecmis-oge${s.id === aktifId ? " aktif" : ""}"
+                 data-id="${kacis(s.id)}" title="${kacis(s.baslik)}">${kacis(
+            s.baslik
+          )}</button>`
+        )
+        .join("");
+      gecmisBosEl.style.display = liste.length ? "none" : "";
+    }
+
+    function ciz() {
+      sohbetleriCiz();
+      let html = "";
+
+      if (mesajlar.length === 0) {
+        html += karsilamaHTML();
+      }
+
+      mesajlar.forEach((m, i) => {
+        if (m.rol === "user") {
+          html += `<div class="mesaj-kullanici">${kacis(m.metin)}</div>`;
+        } else {
+          html += `
+              <div class="mesaj-asistan">
+                <span class="maskot maskot-28">S<img src="/static/stajyer.png" alt="" onerror="this.remove()"></span>
+                <div class="balon">
+                  <div class="balon-govde">${govdeBicimle(m.metin)}</div>
+                  ${kaynaklarHTML(m.kaynaklar)}
+                  ${geriBildirimHTML(m, i)}
+                </div>
+              </div>`;
+        }
+      });
+
+      if (bekliyor) {
+        html += `
+            <div class="mesaj-asistan">
+              <span class="maskot maskot-28">S<img src="/static/stajyer.png" alt="" onerror="this.remove()"></span>
+              <div class="balon">
+                <div class="yaziyor"><span></span><span></span><span></span></div>
+              </div>
+            </div>`;
+      }
+
+      mesajlarEl.innerHTML = html;
+      mesajlarEl.scrollTop = mesajlarEl.scrollHeight;
+    }
+
+    function bekliyorAyarla(durum) {
+      bekliyor = durum;
+      soruInput.disabled = durum;
+      btnGonder.disabled = durum;
+    }
+
+    // ---------- Soru gonderme ----------
+    async function soruGonder(soru) {
+      soru = (soru || "").trim();
+      if (!soru || bekliyor) return;
+
+      if (aktifId === null) sohbetBaslat(soru);
+
+      // Sunucu, gonderdigimiz gecmisin SONUNA bu soruyu kendisi ekliyor;
+      // o yuzden gecmisi yeni soruyu eklemeden once aliyoruz.
+      // "mesajlar" yalnizca acik olan sohbetin dizisi -> diger sohbetler girmez.
+      const gecmis = mesajlar.map((m) => ({ role: m.rol, content: m.metin }));
+
+      mesajlar.push({ rol: "user", metin: soru, kaynaklar: [], geribildirim: null });
+      soruInput.value = "";
+      bekliyorAyarla(true);
+      ciz();
+
+      try {
+        const yanit = await fetch("/sor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mesaj: soru, gecmis: gecmis }),
+        });
+        if (!yanit.ok) throw new Error("Sunucu " + yanit.status + " döndü");
+
+        const veri = await yanit.json();
+        mesajlar.push({
+          rol: "assistant",
+          metin: veri.cevap,
+          kaynaklar: veri.kaynaklar || [],
+          geribildirim: null,
+        });
+      } catch (hata) {
+        mesajlar.push({
+          rol: "assistant",
+          metin: "Bağlantı hatası: " + hata.message,
+          kaynaklar: [],
+          geribildirim: null,
+        });
+      } finally {
+        bekliyorAyarla(false);
+        kaydet(); // hata olsa da soru + cevap diske yazilsin
+        ciz();
+        soruInput.focus();
+      }
+    }
+
+    // ---------- Olaylar ----------
+    document.getElementById("soruFormu").addEventListener("submit", (e) => {
+      e.preventDefault(); // Enter da bu formu gonderir
+      soruGonder(soruInput.value);
+    });
+
+    // Oneri cipleri ve geri bildirim butonlari her cizimde yeniden olusuyor:
+    // tek bir dinleyiciyle (delegasyon) yakaliyoruz.
+    mesajlarEl.addEventListener("click", (e) => {
+      const cip = e.target.closest(".oneri-cip");
+      if (cip) {
+        soruGonder(cip.dataset.soru);
+        return;
+      }
+      const gb = e.target.closest(".gb-btn");
+      if (gb) {
+        mesajlar[Number(gb.dataset.i)].geribildirim = gb.dataset.oy;
+        kaydet();
+        ciz();
+      }
+    });
+
+    // Gecmisten sohbet secme. Cevap beklenirken kilitli: aksi halde gelen cevap
+    // araya girip yanlis sohbetin icine yazilirdi.
+    gecmisListeEl.addEventListener("click", (e) => {
+      const oge = e.target.closest(".gecmis-oge");
+      if (!oge || bekliyor) return;
+      const s = sohbetler.find((x) => x.id === oge.dataset.id);
+      if (!s) return;
+      aktifId = s.id;
+      mesajlar = s.mesajlar;
+      ciz();
+      soruInput.focus();
+    });
+
+    // Yeni sohbet: liste silinmiyor, sadece bos bir ekrana geciliyor.
+    // Kayit ilk soru sorulunca olusuyor (bkz. sohbetBaslat).
+    document.getElementById("btnYeniSoru").addEventListener("click", () => {
+      if (bekliyor) return;
+      aktifId = null;
+      mesajlar = [];
+      ciz();
+      soruInput.focus();
+    });
+
+    // Sekme gecisi -> Yonetim ekrani
+    // (admin.html'in kisa bir adresi yok; static klasoru uzerinden aciliyor)
+    document.getElementById("sekmeYonetim").addEventListener("click", () => {
+      location.href = "/static/admin.html";
+    });
+
+    yukle();
+    ciz();
+  </script>
+</body>
+
+</html>
