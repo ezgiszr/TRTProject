@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stajyer · Belge Yönetimi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ---------- Tasarim tokenlari (index.html ile ayni) ---------- */
+      :root {
+        --primary: #e8632e;
+        --primary-hover: #c44d1e;
+        --primary-soft: #fcefe7;
+        --avatar-soft: #fbe0d1;
+        --text: #2a1c15;
+        --text-muted: #6e5a50;
+        --text-subtle: #a79289;
+        --text-body-alt: #344054;
+        --surface: #ffffff;
+        --surface-alt: #fefaf7;
+        --surface-muted: #fdf7f3;
+        --page-bg: #faf6f3;
+        --border: #ede3dc;
+        --border-soft: #f2e8e1;
+        --border-strong: #dfcec3;
+        --segment-bg: #f2e6de;
+        --success: #17795e;
+        --warning: #a15c07;
+        --danger: #b42318;
+        --gecis: 120ms ease;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page-bg);
+        color: var(--text);
+        font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      .sayfa {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 24px 40px;
+      }
+
+      /* ---------- Ortak header ---------- */
+      .ust-bar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 4px 16px;
+      }
+      .logo-baslik {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .maskot {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--avatar-soft);
+        color: var(--primary);
+        font-weight: 600;
+        flex: none;
+        overflow: hidden;
+        user-select: none;
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
+      .maskot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .segment {
+        display: flex;
+        gap: 4px;
+        background: var(--segment-bg);
+        border-radius: 8px;
+        padding: 3px;
+        margin-left: 12px;
+      }
+      .segment button {
+        padding: 7px 16px;
+        border: 0;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        background: transparent;
+        color: var(--text-muted);
+        transition: background var(--gecis), color var(--gecis);
+      }
+      .segment button.aktif {
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .kullanici {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .kullanici-ad {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .kullanici-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--avatar-soft);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+      }
+
+      /* ---------- Icerik: dikey akis ---------- */
+      .icerik {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .kart {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      /* ---------- Baslik satiri ---------- */
+      .baslik-satir {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .ekran-baslik {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+      .ekran-alt {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+      .btn-birincil {
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 500;
+        flex: none;
+        transition: background var(--gecis);
+      }
+      .btn-birincil:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+      .btn-birincil:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* ---------- Metrik kartlari ---------- */
+      .metrikler {
+        display: grid;
+        /* Iki kart kaldi: "Bu hafta sorulan soru" kaldirildi (sayac tutulmuyordu) */
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .metrik {
+        padding: 16px 18px;
+      }
+      .metrik-etiket {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .metrik-deger {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-top: 4px;
+      }
+
+      /* ---------- Yukleme alani (dropzone) ---------- */
+      .dropzone {
+        border: 1px dashed var(--border-strong);
+        border-radius: 12px;
+        background: var(--surface);
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        transition: border-color var(--gecis), background var(--gecis);
+      }
+      .dropzone.uzerinde {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+      .dropzone-baslik {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .dropzone-alt {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+      /* Birim secimi + "Dosya sec" tusu saga yaslanir */
+      .dropzone-sag {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: none;
+      }
+      .birim-secim {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .birim-etiket {
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+      .birim-secim select {
+        padding: 9px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--text-body-alt);
+        cursor: pointer;
+        transition: border-color var(--gecis), color var(--gecis);
+      }
+      .birim-secim select:hover:not(:disabled) {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .birim-secim select:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn-ikincil {
+        padding: 9px 16px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 13px;
+        color: var(--text-body-alt);
+        flex: none;
+        margin-left: auto;
+        transition: border-color var(--gecis), color var(--gecis);
+      }
+      .btn-ikincil:hover:not(:disabled) {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .btn-ikincil:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* ---------- Tablo ---------- */
+      .tablo-kart {
+        overflow: hidden;
+      }
+      .tablo-ust {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .tablo-ust h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      /* Arama kutusu: giris alani token'lariyla ayni dil */
+      .arama-kutu input {
+        width: 240px;
+        padding: 8px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        font-family: inherit;
+        font-size: 12.5px;
+        color: var(--text);
+        outline: none;
+        transition: border-color var(--gecis);
+      }
+      .arama-kutu input::placeholder {
+        color: var(--text-subtle);
+      }
+      .arama-kutu input:focus {
+        border-color: var(--primary);
+      }
+
+      /* Filtre alani */
+      .filtre-satir {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .filtre-etiket {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-subtle);
+      }
+      .filtre-ayirici {
+        width: 1px;
+        align-self: stretch;
+        background: var(--border-soft);
+        margin: 0 4px;
+      }
+
+      .filtreler {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .filtre-cip {
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        background: var(--surface);
+        color: var(--text-body-alt);
+        border: 1px solid var(--border);
+        transition: background var(--gecis), color var(--gecis),
+          border-color var(--gecis);
+      }
+      .filtre-cip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+      .filtre-cip.aktif {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+
+      .satir {
+        /* Tasarimdaki 5 kolona "Islem" kolonu eklendi (incele / sil tuslari) */
+        display: grid;
+        grid-template-columns: 1fr 90px 70px 130px 100px 128px;
+        gap: 14px;
+        align-items: center;
+      }
+      .kolon-basliklari {
+        padding: 10px 18px;
+        background: var(--surface-muted);
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-subtle);
+      }
+      .belge-satir {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--page-bg);
+      }
+
+      .belge-hucre {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .tur-etiket {
+        padding: 3px 6px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--primary);
+        flex: none;
+      }
+      .belge-ad {
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .belge-meta {
+        font-size: 11.5px;
+        color: var(--text-subtle);
+        white-space: nowrap;
+      }
+      .h-birim {
+        font-size: 12.5px;
+        color: var(--text-body-alt);
+      }
+      .h-sayfa {
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+      .h-guncelleme {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .durum {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+      }
+      .durum-nokta {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .durum-hazir {
+        color: var(--success);
+      }
+      .durum-hazir .durum-nokta {
+        background: var(--success);
+      }
+      .durum-isleniyor {
+        color: var(--warning);
+      }
+      .durum-isleniyor .durum-nokta {
+        background: var(--warning);
+      }
+      .durum-hata {
+        color: var(--danger);
+      }
+      .durum-hata .durum-nokta {
+        background: var(--danger);
+      }
+
+      /* Islem hucresi: asistan ekranindaki geri bildirim tuslariyla ayni dil */
+      .islem-hucre {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+      }
+      .islem-btn {
+        padding: 4px 10px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--surface);
+        font-size: 12px;
+        color: var(--text-body-alt);
+        transition: color var(--gecis), border-color var(--gecis);
+      }
+      .islem-btn[data-islem="incele"]:hover:not(:disabled) {
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+      .islem-btn[data-islem="sil"]:hover {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .islem-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .sonuc-yok {
+        padding: 28px 18px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--page-bg);
+      }
+
+      .tablo-alt {
+        padding: 12px 18px;
+        font-size: 12px;
+        color: var(--text-subtle);
+      }
+
+      /* ---------- Responsive (<1024px): tablo -> kart listesi ---------- */
+      @media (max-width: 1023px) {
+        .metrikler {
+          grid-template-columns: 1fr;
+        }
+        .kolon-basliklari {
+          display: none;
+        }
+        .belge-satir {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .dropzone {
+          flex-wrap: wrap;
+        }
+        .btn-ikincil {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="sayfa">
+      <!-- ---------- Ortak header ---------- -->
+      <header class="ust-bar">
+        <span class="maskot">S<img src="/static/stajyer.png" alt="" onerror="this.remove()" /></span>
+        <span class="logo-baslik">Stajyer · Belge Asistanı</span>
+
+        <div class="segment">
+          <button id="sekmeAsistan">Asistan</button>
+          <button class="aktif">Yönetim</button>
+        </div>
+
+        <div class="kullanici">
+          <span class="kullanici-ad" id="kullaniciAd"></span>
+          <span class="kullanici-avatar" id="kullaniciAvatar"></span>
+        </div>
+      </header>
+
+      <div class="icerik">
+        <!-- ---------- Baslik satiri ---------- -->
+        <div class="baslik-satir">
+          <div>
+            <div class="ekran-baslik">Belge yönetimi</div>
+            <div class="ekran-alt">
+              Yüklenen belgeleri gör, yenisini ekle, dizin durumunu izle.
+            </div>
+          </div>
+          <button class="btn-birincil" id="btnBelgeYukle">Belge yükle</button>
+        </div>
+
+        <!-- ---------- Metrik kartlari ---------- -->
+        <div class="metrikler">
+          <div class="kart metrik">
+            <div class="metrik-etiket">Toplam belge</div>
+            <div class="metrik-deger" id="metrikToplam">—</div>
+          </div>
+          <div class="kart metrik">
+            <div class="metrik-etiket">Dizinlenen parça</div>
+            <div class="metrik-deger" id="metrikParca">—</div>
+          </div>
+        </div>
+
+        <!-- ---------- Yukleme alani ---------- -->
+        <div class="dropzone" id="dropzone">
+          <div>
+            <div class="dropzone-baslik">Belgeleri buraya sürükleyin</div>
+            <div class="dropzone-alt" id="dropzoneAlt">
+              PDF, DOCX, XLSX · en fazla 50 MB · yükleme sonrası otomatik dizinlenir
+            </div>
+          </div>
+          <div class="dropzone-sag">
+            <label class="birim-secim">
+              <span class="birim-etiket">Birim</span>
+              <select id="birimSecimi">
+                <option value="Genel" selected>Genel</option>
+                <option value="İK">İK</option>
+                <option value="Finans">Finans</option>
+                <option value="Teknik">Teknik</option>
+              </select>
+            </label>
+            <button class="btn-ikincil" id="btnDosyaSec">Dosya seç</button>
+          </div>
+        </div>
+
+        <!-- Gizli dosya girisi: iki buton da bunu tetikler -->
+        <input type="file" id="dosyaGirisi" multiple hidden />
+
+        <!-- ---------- Belge tablosu ---------- -->
+        <div class="kart tablo-kart">
+          <div class="tablo-ust">
+            <h2>Belgeler</h2>
+            <div class="arama-kutu">
+              <input
+                type="search"
+                id="arama"
+                placeholder="Belge adında ara…"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <!-- Filtre alani: birim + durum -->
+          <div class="filtre-satir">
+            <span class="filtre-etiket">Birim</span>
+            <div class="filtreler" id="filtrelerBirim">
+              <button class="filtre-cip aktif" data-deger="Tümü">Tümü</button>
+              <button class="filtre-cip" data-deger="İK">İK</button>
+              <button class="filtre-cip" data-deger="Finans">Finans</button>
+              <button class="filtre-cip" data-deger="Teknik">Teknik</button>
+              <button class="filtre-cip" data-deger="Genel">Genel</button>
+            </div>
+
+            <span class="filtre-ayirici"></span>
+
+            <span class="filtre-etiket">Durum</span>
+            <div class="filtreler" id="filtrelerDurum">
+              <button class="filtre-cip aktif" data-deger="Tümü">Tümü</button>
+              <button class="filtre-cip" data-deger="hazir">Hazır</button>
+              <button class="filtre-cip" data-deger="isleniyor">İşleniyor</button>
+              <button class="filtre-cip" data-deger="hata">Hata</button>
+            </div>
+          </div>
+
+          <div class="satir kolon-basliklari">
+            <div>Belge</div>
+            <div>Birim</div>
+            <div>Sayfa</div>
+            <div>Durum</div>
+            <div>Güncelleme</div>
+            <div style="text-align: right">İşlem</div>
+          </div>
+
+          <div id="satirlar"></div>
+
+          <div class="tablo-alt" id="tabloAlt"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- Durum (state) ----------
+      // Yonetim ekraninda kullanici rolu degisiyor (asistan: Ezgi Isguzar -> yonetim: Kurumsal Admin)
+      const KULLANICI = { ad: "Kurumsal Admin", basHarfler: "KA" };
+
+      // Belge listesi artik sunucudan geliyor (/admin/belgeler).
+      // Ornek veri kaldirildi: tabloda gercekte indekslenmis belgeler gorunur.
+      let belgeler = [];
+
+      // Bu oturumda yuklenen dosyalarin kendisi (ad -> File).
+      // Sunucudan sadece ADLAR geliyor; "Incele" icin dosyanin kendisi lazim,
+      // o yuzden yukleme sirasinda burada saklaniyor.
+      const oturumDosyalari = new Map();
+
+      let filtreBirim = "Tümü";
+      let filtreDurum = "Tümü";
+      let arama = "";
+      let yukleniyor = false;
+
+      const satirlarEl = document.getElementById("satirlar");
+      const tabloAltEl = document.getElementById("tabloAlt");
+      const dropzone = document.getElementById("dropzone");
+      const dropzoneAlt = document.getElementById("dropzoneAlt");
+      const dosyaGirisi = document.getElementById("dosyaGirisi");
+      const btnBelgeYukle = document.getElementById("btnBelgeYukle");
+      const btnDosyaSec = document.getElementById("btnDosyaSec");
+      const birimSecimi = document.getElementById("birimSecimi");
+
+      document.getElementById("kullaniciAd").textContent = KULLANICI.ad;
+      document.getElementById("kullaniciAvatar").textContent = KULLANICI.basHarfler;
+
+      // ---------- Yardimcilar ----------
+      function kacis(metin) {
+        const d = document.createElement("div");
+        d.textContent = metin ?? "";
+        return d.innerHTML.replace(/"/g, "&quot;");
+      }
+
+      function uzanti(dosyaAdi) {
+        const parca = dosyaAdi.split(".").pop();
+        return parca && parca !== dosyaAdi ? parca.toUpperCase() : "DOSYA";
+      }
+
+      // Sunucu degisiklik zamanini saniye cinsinden yolluyor (os.path.getmtime).
+      // Yakin zamanlar "3 saat önce", eskiler tam tarih olarak gosteriliyor.
+      function zamanBicimle(saniye) {
+        if (!saniye) return "—";
+        const tarih = new Date(saniye * 1000);
+        const gecenDk = (Date.now() - tarih.getTime()) / 60000;
+
+        if (gecenDk < 1) return "az önce";
+        if (gecenDk < 60) return Math.floor(gecenDk) + " dk önce";
+        if (gecenDk < 1440) return Math.floor(gecenDk / 60) + " saat önce";
+        if (gecenDk < 2880) return "dün";
+        if (gecenDk < 10080) return Math.floor(gecenDk / 1440) + " gün önce";
+        return tarih.toLocaleDateString("tr");
+      }
+
+      function boyutBicimle(bayt) {
+        if (bayt >= 1024 * 1024) {
+          return (bayt / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+        }
+        return Math.round(bayt / 1024) + " KB";
+      }
+
+      function durumHTML(belge) {
+        if (belge.durum === "hazir") {
+          return `<div class="durum durum-hazir"><span class="durum-nokta"></span>Hazır</div>`;
+        }
+        if (belge.durum === "isleniyor") {
+          const yuzde = belge.ilerleme ? " %" + belge.ilerleme : "";
+          return `<div class="durum durum-isleniyor"><span class="durum-nokta"></span>İşleniyor${yuzde}</div>`;
+        }
+        return `<div class="durum durum-hata"><span class="durum-nokta"></span>Hata</div>`;
+      }
+
+      // ---------- Cizim ----------
+      function ciz() {
+        // Uc olcut birlikte uygulanir: arama metni + birim + durum
+        const aramaKucuk = arama.trim().toLocaleLowerCase("tr");
+        const gorunen = belgeler.filter((b) => {
+          const birimUyar = filtreBirim === "Tümü" || b.birim === filtreBirim;
+          const durumUyar = filtreDurum === "Tümü" || b.durum === filtreDurum;
+          const aramaUyar =
+            aramaKucuk === "" ||
+            b.ad.toLocaleLowerCase("tr").includes(aramaKucuk);
+          return birimUyar && durumUyar && aramaUyar;
+        });
+
+        satirlarEl.innerHTML = gorunen
+          .map((b) => {
+            // Filtre acikken bile dogru kayda islem yapabilmek icin ANA dizideki sira
+            const i = belgeler.indexOf(b);
+            // "Incele" iki durumda acik:
+            //  - dosya sunucuda duruyor (b.sunucuda) -> /admin/belge/... ile acilir
+            //  - ya da su an yukleniyor, henuz sunucudan liste gelmedi (b.dosya)
+            const incelenebilir = Boolean(b.sunucuda || b.dosya);
+            return `
+          <div class="satir belge-satir">
+            <div class="belge-hucre">
+              <span class="tur-etiket">${kacis(b.tur)}</span>
+              <span class="belge-ad" title="${kacis(b.ad)}">${kacis(b.ad)}</span>
+              <span class="belge-meta">${kacis(b.meta || "")}</span>
+            </div>
+            <div class="h-birim">${kacis(b.birim)}</div>
+            <div class="h-sayfa">${kacis(b.sayfa)}</div>
+            ${durumHTML(b)}
+            <div class="h-guncelleme">${kacis(b.guncelleme)}</div>
+            <div class="islem-hucre">
+              <button class="islem-btn" data-islem="incele" data-i="${i}"
+                ${incelenebilir ? "" : "disabled"}
+                title="${
+                  incelenebilir
+                    ? "Belgeyi yeni sekmede aç"
+                    : "Belge dizinde kayıtlı ama dosyası sunucuda yok — yeniden yükleyin"
+                }">İncele</button>
+              <button class="islem-btn" data-islem="sil" data-i="${i}"
+                title="Listeden kaldırır (sunucudaki dosya silinmez)">Sil</button>
+            </div>
+          </div>`;
+          })
+          .join("");
+
+        if (gorunen.length === 0) {
+          satirlarEl.innerHTML = `<div class="sonuc-yok">Bu ölçütlere uyan belge yok.</div>`;
+        }
+
+        tabloAltEl.textContent =
+          gorunen.length + " belge listeleniyor · toplam " + belgeler.length;
+        document.getElementById("metrikToplam").textContent = belgeler.length;
+      }
+
+      function yukleniyorAyarla(durum) {
+        yukleniyor = durum;
+        btnBelgeYukle.disabled = durum;
+        btnDosyaSec.disabled = durum;
+        birimSecimi.disabled = durum; // islem sirasinda birim degistirilemesin
+        dropzoneAlt.textContent = durum
+          ? "Yükleniyor ve dizinleniyor… (OCR sürüyor, belge başına birkaç dakika sürebilir)"
+          : "PDF, DOCX, XLSX · en fazla 50 MB · yükleme sonrası otomatik dizinlenir";
+      }
+
+      // ---------- Sunucudan belge listesini cek ----------
+      async function belgeleriGetir() {
+        try {
+          const yanit = await fetch("/admin/belgeler");
+          if (!yanit.ok) throw new Error("Sunucu " + yanit.status + " döndü");
+          const veri = await yanit.json();
+
+          // Sunucu {ad, var} nesneleri donduruyor -> tablonun bekledigi alanlara cevir.
+          // birim/sayfa sunucuda tutulmuyor, guncelleme bilgisi de yok -> "—"
+          belgeler = (veri.belgeler || []).map((kayit) => {
+            const ad = kayit.ad;
+            return {
+              ad: ad,
+              tur: uzanti(ad),
+              birim: kayit.birim || "—", // yukleme sirasinda secilen bolum
+              sayfa: kayit.sayfa ?? "—", // poppler'dan geliyor (OCR gerekmez)
+              durum: "hazir", // depoda varsa indekslenmis demektir
+              guncelleme: zamanBicimle(kayit.guncelleme),
+              meta: "",
+              sunucuda: Boolean(kayit.var), // dosya uploads/ icinde mi -> "Incele"
+              dosya: oturumDosyalari.get(ad),
+            };
+          });
+          // Dizindeki toplam parca sayisi -> metrik karti
+          document.getElementById("metrikParca").textContent =
+            (veri.parca ?? 0).toLocaleString("tr");
+        } catch (hata) {
+          belgeler = [];
+          document.getElementById("metrikParca").textContent = "—";
+          console.error("Belge listesi alınamadı:", hata);
+        }
+        ciz();
+      }
+
+      // ---------- Yukleme ----------
+      async function dosyalariYukle(dosyalar) {
+        const liste = [...(dosyalar || [])];
+        if (liste.length === 0 || yukleniyor) return;
+
+        // Dosyalari sakla ki yukleme bitip liste sunucudan tazelendiginde
+        // "Incele" tusu bu oturumda yuklenenler icin calismaya devam etsin.
+        liste.forEach((f) => oturumDosyalari.set(f.name, f));
+
+        // Yukleme boyunca secim degisse bile bu partinin birimi sabit kalsin
+        const secilenBirim = birimSecimi.value;
+
+        // Once "isleniyor" satirlarini ekle -> kullanici hemen geri bildirim gorsun
+        const yeniler = liste.map((f) => ({
+          ad: f.name,
+          tur: uzanti(f.name),
+          birim: secilenBirim,
+          sayfa: "—", // sayfa sayisi indeksleme bitince sunucudan gelir
+          durum: "isleniyor",
+          guncelleme: "az önce",
+          meta: boyutBicimle(f.size) + " · " + KULLANICI.ad,
+          dosya: f, // "Incele" bunu blob URL'e cevirip yeni sekmede aciyor
+        }));
+        belgeler = [...yeniler, ...belgeler];
+        yukleniyorAyarla(true);
+        ciz();
+
+        // Mevcut /admin/yukle ucu: "dosyalar" alanina coklu dosya
+        const form = new FormData();
+        liste.forEach((f) => form.append("dosyalar", f));
+        form.append("birim", secilenBirim);
+
+        try {
+          const yanit = await fetch("/admin/yukle", { method: "POST", body: form });
+
+          if (!yanit.ok) {
+            // FastAPI hata aciklamasini "detail" alaninda yolluyor.
+            // 409 -> ayni isimde belge zaten var, hicbiri yuklenmedi.
+            let aciklama = "Sunucu " + yanit.status + " döndü";
+            try {
+              const hataVerisi = await yanit.json();
+              if (hataVerisi.detail) aciklama = hataVerisi.detail;
+            } catch (ayristirmaHatasi) {
+              /* govde JSON degilse varsayilan mesaj kalir */
+            }
+            throw new Error(aciklama);
+          }
+
+          const veri = await yanit.json();
+          const indekslenen = new Set(veri.indekslenen || []);
+          yeniler.forEach((b) => {
+            b.durum = indekslenen.has(b.ad) ? "hazir" : "hata";
+          });
+        } catch (hata) {
+          yeniler.forEach((b) => (b.durum = "hata"));
+          alert("Yükleme başarısız: " + hata.message);
+        } finally {
+          yukleniyorAyarla(false);
+          // Listeyi sunucudan tazele: tabloda artik gercekten indekslenmis
+          // belgeler gorunur (yenilesen de kaybolmaz).
+          belgeleriGetir();
+        }
+      }
+
+      // ---------- Olaylar ----------
+      btnBelgeYukle.addEventListener("click", () => dosyaGirisi.click());
+      btnDosyaSec.addEventListener("click", () => dosyaGirisi.click());
+
+      dosyaGirisi.addEventListener("change", () => {
+        dosyalariYukle(dosyaGirisi.files);
+        dosyaGirisi.value = ""; // ayni dosya tekrar secilebilsin
+      });
+
+      // Surukle-birak
+      ["dragenter", "dragover"].forEach((olay) =>
+        dropzone.addEventListener(olay, (e) => {
+          e.preventDefault();
+          if (!yukleniyor) dropzone.classList.add("uzerinde");
+        })
+      );
+      ["dragleave", "drop"].forEach((olay) =>
+        dropzone.addEventListener(olay, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("uzerinde");
+        })
+      );
+      dropzone.addEventListener("drop", (e) => {
+        dosyalariYukle(e.dataTransfer.files);
+      });
+
+      // Islem tuslari (satirlar her cizimde yeniden olusuyor -> delegasyon)
+      // async: "Sil" sunucuya DELETE istegi atiyor
+      satirlarEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".islem-btn");
+        if (!btn) return;
+
+        const belge = belgeler[Number(btn.dataset.i)];
+        if (!belge) return;
+
+        if (btn.dataset.islem === "incele") {
+          if (belge.sunucuda) {
+            // Dosya sunucuda -> kalici adres. Sayfa yenilense de calisir.
+            // encodeURIComponent: adda bosluk/Turkce harf olabilir.
+            window.open("/admin/belge/" + encodeURIComponent(belge.ad), "_blank");
+            return;
+          }
+          // Henuz yukleniyor, sunucu listesi tazelenmedi -> tarayicidaki kopyayi ac
+          const adres = URL.createObjectURL(belge.dosya);
+          window.open(adres, "_blank");
+          // Sekme dosyayi okuduktan sonra adresi serbest birak
+          setTimeout(() => URL.revokeObjectURL(adres), 60000);
+          return;
+        }
+
+        if (btn.dataset.islem === "sil") {
+          // Sunucudan KALICI silme: hem dosya hem arama dizinindeki parcalar.
+          const onay = confirm(
+            `"${belge.ad}" kalıcı olarak silinsin mi?\n\n` +
+              "Belgenin dosyası sunucudan, içeriği de arama dizininden " +
+              "kaldırılır ve artık sorulara kaynak olmaz.\n\n" +
+              "Bu işlem geri alınamaz."
+          );
+          if (!onay) return;
+
+          // Islem bitene kadar tusa tekrar basilmasin
+          btn.disabled = true;
+          try {
+            const yanit = await fetch(
+              "/admin/belge/" + encodeURIComponent(belge.ad),
+              { method: "DELETE" }
+            );
+            if (!yanit.ok) {
+              let aciklama = "Sunucu " + yanit.status + " döndü";
+              try {
+                const hataVerisi = await yanit.json();
+                if (hataVerisi.detail) aciklama = hataVerisi.detail;
+              } catch (ayristirmaHatasi) {
+                /* govde JSON degilse varsayilan mesaj kalir */
+              }
+              throw new Error(aciklama);
+            }
+          } catch (hata) {
+            alert("Silinemedi: " + hata.message);
+          } finally {
+            // Listeyi sunucudan tazele -> tablo gercek durumu gosterir
+            belgeleriGetir();
+          }
+        }
+      });
+
+      // Filtre cipleri (istemci tarafi, her grup icinde tek secim)
+      function filtreGrubuBagla(grupId, secildi) {
+        const grup = document.getElementById(grupId);
+        grup.addEventListener("click", (e) => {
+          const cip = e.target.closest(".filtre-cip");
+          if (!cip) return;
+          secildi(cip.dataset.deger);
+          // Aktif isareti yalnizca BU grup icinde degissin
+          grup
+            .querySelectorAll(".filtre-cip")
+            .forEach((c) => c.classList.toggle("aktif", c === cip));
+          ciz();
+        });
+      }
+
+      filtreGrubuBagla("filtrelerBirim", (d) => (filtreBirim = d));
+      filtreGrubuBagla("filtrelerDurum", (d) => (filtreDurum = d));
+
+      // Arama: yazdikca filtrele
+      document.getElementById("arama").addEventListener("input", (e) => {
+        arama = e.target.value;
+        ciz();
+      });
+
+      // Sekme gecisi -> Asistan ekrani
+      document.getElementById("sekmeAsistan").addEventListener("click", () => {
+        location.href = "/";
+      });
+
+      // Sayfa acilir acilmaz gercek belge listesini sunucudan cek
+      belgeleriGetir();
+    </script>
+  </body>
+</html>
