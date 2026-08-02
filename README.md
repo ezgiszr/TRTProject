@@ -135,8 +135,7 @@ Bu bir staj projesidir; aşağıdakiler bilinçli olarak kapsam dışında bıra
 
 - **Kimlik doğrulama yok.** Yönetim ekranı ve silme ucu herkese açık. Yalnızca yerel
   kullanım için tasarlandı, olduğu gibi internete açılmamalıdır.
-- **Yalnızca PDF.** Motor PDF okur; dosya seçici başka türleri kabul ediyor gibi görünse de
-  DOCX/XLSX işlenmez.
+- **Yalnızca PDF.** Motor PDF okur; DOCX/XLSX işlenmez.
 - **Kaynaklarda sayfa numarası yok.** OCR tüm sayfaları tek metne birleştirdiği için kaynak
   gösterimi belge adı düzeyinde kalıyor.
 - **Cevaplar akış (streaming) hâlinde gelmiyor;** yerel modelde bir cevap 20-60 saniye

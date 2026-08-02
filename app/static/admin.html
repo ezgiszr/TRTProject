@@ -19,7 +19,7 @@
         --avatar-soft: #fbe0d1;
         --text: #2a1c15;
         --text-muted: #6e5a50;
-        --text-subtle: #a79289;
+        --text-subtle: #82695e;
         --text-body-alt: #344054;
         --surface: #ffffff;
         --surface-alt: #fefaf7;
@@ -50,6 +50,12 @@
       button {
         font-family: inherit;
         cursor: pointer;
+      }
+
+      /* Klavyeyle gezen kullanici odagin nerede oldugunu gormeli */
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
       }
 
       .sayfa {
@@ -323,6 +329,7 @@
       }
       .arama-kutu input:focus {
         border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-soft);
       }
 
       /* Filtre alani */
@@ -577,7 +584,7 @@
           <div>
             <div class="dropzone-baslik">Belgeleri buraya sürükleyin</div>
             <div class="dropzone-alt" id="dropzoneAlt">
-              PDF, DOCX, XLSX · en fazla 50 MB · yükleme sonrası otomatik dizinlenir
+              PDF · yükleme sonrası otomatik dizinlenir
             </div>
           </div>
           <div class="dropzone-sag">
@@ -595,7 +602,7 @@
         </div>
 
         <!-- Gizli dosya girisi: iki buton da bunu tetikler -->
-        <input type="file" id="dosyaGirisi" multiple hidden />
+        <input type="file" id="dosyaGirisi" accept=".pdf" multiple hidden />
 
         <!-- ---------- Belge tablosu ---------- -->
         <div class="kart tablo-kart">
@@ -766,7 +773,7 @@
                     : "Belge dizinde kayıtlı ama dosyası sunucuda yok — yeniden yükleyin"
                 }">İncele</button>
               <button class="islem-btn" data-islem="sil" data-i="${i}"
-                title="Listeden kaldırır (sunucudaki dosya silinmez)">Sil</button>
+                title="Belgeyi sunucudan ve arama dizininden kalıcı olarak siler">Sil</button>
             </div>
           </div>`;
           })
@@ -788,7 +795,7 @@
         birimSecimi.disabled = durum; // islem sirasinda birim degistirilemesin
         dropzoneAlt.textContent = durum
           ? "Yükleniyor ve dizinleniyor… (OCR sürüyor, belge başına birkaç dakika sürebilir)"
-          : "PDF, DOCX, XLSX · en fazla 50 MB · yükleme sonrası otomatik dizinlenir";
+          : "PDF · yükleme sonrası otomatik dizinlenir";
       }
 
       // ---------- Sunucudan belge listesini cek ----------
