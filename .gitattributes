@@ -1,0 +1,8 @@
+# Satır sonlarını git'e bırak: Windows'ta CRLF, depoda LF.
+# Olmazsa başka bir makinede açılan dosya "her satırı değişmiş" gibi görünür.
+* text=auto
+
+# Bu dosyalar her yerde LF kalsın
+*.py text eol=lf
+*.html text eol=lf
+*.md text eol=lf

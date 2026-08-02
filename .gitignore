@@ -6,7 +6,8 @@ venv/
 __pycache__/
 *.pyc
 
-# Üretilen veriler
+# Üretilen veriler: uygulama çalışırken oluşur, repoda tutulmaz.
+# Klonlayan kişide boş başlar, belge yükledikçe dolar.
 chroma_db/
 ocr_cache/
 uploads/
@@ -16,7 +17,17 @@ output/
 # OCR görselleri ve dışa aktarımlar
 *.png
 *.csv
+# ...ama şu ikisi repoda BULUNMALI, yoksa arayüzün maskotu ve
+# README'deki ekran görüntüleri klonlayan kişide eksik olur:
+!app/static/stajyer.png
+!docs/*.png
 
+# Editör / araç ayarları (kişiye ve makineye özel)
+.vscode/
+.claude/
+
+# Eski denemeler: geliştirme sırası için diskte duruyor, yayına girmiyor
 firsttrial.py
 secondtrial.py
 thirdtrial.py
+withrag.py
