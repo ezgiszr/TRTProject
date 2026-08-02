@@ -3,6 +3,7 @@ from paddleocr import PaddleOCRVL
 import ollama
 import hashlib
 import os
+import tempfile
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
@@ -12,13 +13,19 @@ EMBED_MODEL = "bge-m3"
 
 # PDF'i goruntuye ceviren poppler araclarinin yeri.
 # main.py de sayfa sayisini okurken ayni yolu kullaniyor -> tek yerde dursun.
-POPPLER_PATH = (
-    r"C:\Users\Ezgi\Downloads\Release-26.02.0-0\poppler-26.02.0\Library\bin"
-)
+POPPLER_PATH = r"C:\Users\Ezgi\Downloads\Release-26.02.0-0\poppler-26.02.0\Library\bin"
 
 pipeline = PaddleOCRVL(device="gpu")
 
-OCR_CACHE_DIR = "ocr_cache"
+# Uretilen veriler (OCR onbellegi + vektor deposu) bu dosyanin yaninda durur.
+# main.py'deki UPLOAD_DIR / STATIC_DIR ile ayni kural: yol CWD'ye gore kurulursa
+# sunucuyu baska bir klasorden baslatmak Chroma'nin orada BOS bir depo acmasina
+# yol acar. Hata verilmez -> yonetim sayfasi sifir belge gosterir, her soru
+# "kaynak bulamadim" doner, ama PDF'ler uploads/ icinde durmaya devam eder.
+_BURA = os.path.dirname(__file__)
+OCR_CACHE_DIR = os.path.join(_BURA, "ocr_cache")
+CHROMA_DIR = os.path.join(_BURA, "chroma_db")
+
 os.makedirs(OCR_CACHE_DIR, exist_ok=True)  # aynı PDF ikinci kez OCR edilmesin
 
 
@@ -42,13 +49,23 @@ def belgeyi_oku(dosya):
     )
     print(f"[OCR] convert_from_path {len(sayfalar)} sayfa döndürdü")
     tum_metin = ""
-    for i, sayfa in enumerate(sayfalar):
-        sayfa.save(f"sayfa_{i}.png")
-        output = pipeline.predict(f"sayfa_{i}.png")
-        for res in output:
-            for blok in res.json["res"]["parsing_res_list"]:
-                tum_metin += blok["block_content"] + "\n"
-        print(f"[OCR] Sayfa {i+1} işlendi, tum_metin şu an {len(tum_metin)} karakter")
+    # Sayfa gorselleri sadece pipeline.predict'e girdi olmak icin var; sonuc
+    # metne cevrilince isleri biter. Gecici klasorde tutuluyorlar -> ne
+    # baslatildigin klasore sayfa_0.png birikir ne de eski bir dosya yeni
+    # belgenin sayfasiyla karisir.
+    # ignore_cleanup_errors: Windows'ta OCR dosyayi hala acik tutuyorsa
+    # temizlik hatasi basariyla biten islemi cokertmesin.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as gecici:
+        for i, sayfa in enumerate(sayfalar):
+            gorsel = os.path.join(gecici, f"sayfa_{i}.png")
+            sayfa.save(gorsel)
+            output = pipeline.predict(gorsel)
+            for res in output:
+                for blok in res.json["res"]["parsing_res_list"]:
+                    tum_metin += blok["block_content"] + "\n"
+            print(
+                f"[OCR] Sayfa {i+1} işlendi, tum_metin şu an {len(tum_metin)} karakter"
+            )
 
     with open(cache, "w", encoding="utf-8") as f:
         f.write(tum_metin)
@@ -78,7 +95,7 @@ def belgeleri_indeksle(dosyalar, birim="Genel"):
         documents=tum_docs,
         embedding=embeddings,
         collection_name="my_documents_collection",
-        persist_directory="./chroma_db",
+        persist_directory=CHROMA_DIR,
     )
     return vector_store
 
@@ -88,7 +105,7 @@ def depoyu_yukle():
     return Chroma(
         collection_name="my_documents_collection",
         embedding_function=embeddings,
-        persist_directory="./chroma_db",
+        persist_directory=CHROMA_DIR,
     )
 
 
