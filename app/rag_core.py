@@ -13,9 +13,23 @@ EMBED_MODEL = "bge-m3"
 
 # PDF'i goruntuye ceviren poppler araclarinin yeri.
 # main.py de sayfa sayisini okurken ayni yolu kullaniyor -> tek yerde dursun.
-POPPLER_PATH = r"C:\Users\Ezgi\Downloads\Release-26.02.0-0\poppler-26.02.0\Library\bin"
+POPPLER_PATH = os.getenv("POPPLER_PATH") or None
 
-pipeline = PaddleOCRVL(device="gpu")
+OCR_DEVICE = os.getenv("OCR_DEVICE", "gpu")
+_pipeline = None
+
+
+def _ocr_pipeline():
+    global _pipeline
+    if _pipeline is None:
+        try:
+            _pipeline = PaddleOCRVL(device=OCR_DEVICE)
+        except Exception as hata:
+            if OCR_DEVICE == "cpu":
+                raise
+            print(f"[OCR] {OCR_DEVICE} kullanilamadi ({hata}) -> CPU'ya dusuluyor")
+            _pipeline = PaddleOCRVL(device="cpu")
+    return _pipeline
 
 # Uretilen veriler (OCR onbellegi + vektor deposu) bu dosyanin yaninda durur.
 # main.py'deki UPLOAD_DIR / STATIC_DIR ile ayni kural: yol CWD'ye gore kurulursa
@@ -55,6 +69,7 @@ def belgeyi_oku(dosya):
     # belgenin sayfasiyla karisir.
     # ignore_cleanup_errors: Windows'ta OCR dosyayi hala acik tutuyorsa
     # temizlik hatasi basariyla biten islemi cokertmesin.
+    pipeline = _ocr_pipeline()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as gecici:
         for i, sayfa in enumerate(sayfalar):
             gorsel = os.path.join(gecici, f"sayfa_{i}.png")

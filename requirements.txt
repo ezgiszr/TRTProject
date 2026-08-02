@@ -1,0 +1,25 @@
+# Kurulum:  pip install -r requirements.txt
+# Sürümler geliştirmede kullanılanlarla birebir sabitlendi.
+#
+# Bu dosyada OLMAYAN iki gereksinim var, ikisi de pip ile kurulmaz:
+#   - Ollama          -> https://ollama.com  (sonra: ollama pull bge-m3 && ollama pull qwen3:4b)
+#   - Poppler         -> PDF'i görüntüye çevirir; Windows'ta POPPLER_PATH ile gösterilir
+# Ayrıntı için README'ye bakın.
+
+# --- Web sunucusu ---
+fastapi==0.138.2
+uvicorn==0.49.0
+python-multipart==0.0.32   # UploadFile/Form (belge yükleme) bunsuz çalışmaz
+pydantic==2.13.4
+
+# --- RAG zinciri ---
+langchain-text-splitters==1.1.2
+langchain-ollama==1.1.0
+langchain-chroma==1.1.0
+chromadb==1.5.9
+ollama==0.6.2
+
+# --- OCR ---
+paddleocr==3.7.0
+paddlepaddle-gpu==3.3.1    # GPU yoksa bunun yerine: paddlepaddle==3.3.1
+pdf2image==1.17.0
