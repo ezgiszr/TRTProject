@@ -2,9 +2,9 @@
 # Sürümler geliştirmede kullanılanlarla birebir sabitlendi.
 #
 # Bu dosyada OLMAYAN iki gereksinim var, ikisi de pip ile kurulmaz:
-#   - Ollama          -> https://ollama.com  (sonra: ollama pull bge-m3 && ollama pull qwen3:4b)
-#   - Poppler         -> PDF'i görüntüye çevirir; Windows'ta POPPLER_PATH ile gösterilir
-# Ayrıntı için README'ye bakın.
+#   - Ollama   -> https://ollama.com  (sonra: ollama pull bge-m3 && ollama pull qwen3:4b)
+#   - Poppler  -> PDF'i görüntüye çevirir; Windows'ta POPPLER_PATH ile gösterilir
+# Ayrıntı ve sorun giderme için README'ye bakın.
 
 # --- Web sunucusu ---
 fastapi==0.138.2
@@ -21,5 +21,14 @@ ollama==0.6.2
 
 # --- OCR ---
 paddleocr==3.7.0
-paddlepaddle-gpu==3.3.1    # GPU yoksa bunun yerine: paddlepaddle==3.3.1
 pdf2image==1.17.0
+
+# PaddlePaddle'ın CPU sürümü. Her yerde kurulur, GPU gerektirmez; OCR yavaş
+# ama çalışır. NVIDIA GPU'nuz varsa bunu kurduktan sonra GPU sürümüyle
+# değiştirin (paddlepaddle-gpu PyPI'da YOK, Paddle'ın kendi deposundadır):
+#
+#   pip uninstall paddlepaddle
+#   pip install paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
+#
+# cu126 yerine CUDA sürümünüze göre cu118 / cu129 kullanın.
+paddlepaddle==3.3.1
