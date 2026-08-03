@@ -11,10 +11,15 @@ istek gitmez, belgeler bilgisayardan çıkmaz.
 > the retrieved chunks, and every answer cites the documents it came from. Runs entirely
 > offline — no external API calls, no data leaves the machine.
 
-<!-- EKRAN GÖRÜNTÜSÜ: docs/ klasörü açıp iki png koyduktan sonra şu iki satırı aç:
 ![Asistan ekranı](docs/ekran-asistan.png)
+
+*Asistan — cevabın altında, cevabın hangi belgelerden üretildiği gösterilir. Buradaki
+yanıt iki ayrı KAP bildiriminden derlendi ve ikisi de kaynak olarak listelendi.*
+
 ![Yönetim ekranı](docs/ekran-yonetim.png)
--->
+
+*Yönetim — belge yükleme (sürükle-bırak), birim etiketleme, arama, birim ve duruma göre
+filtreleme, belge silme.*
 
 ---
 
