@@ -259,6 +259,68 @@
       font-weight: 500;
     }
 
+    /* Gecmis satiri: baslik + uzerine gelince beliren sil tusu.
+       Sil tusu baslik dugmesinin ICINE konamaz (buton icinde buton gecersiz),
+       o yuzden ikisi bir satir kabinda yan yana duruyor. */
+    .gecmis-satir {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .gecmis-satir .gecmis-oge {
+      flex: 1;
+      min-width: 0;
+      padding-right: 32px;
+      /* sil tusu ustune bindigi icin metin oraya kadar gitmesin */
+    }
+
+    .gecmis-sil {
+      position: absolute;
+      right: 5px;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 15px;
+      line-height: 1;
+      /* Gorunmezken tiklanamaz da olmali: sohbet secmek isterken
+         yanlislikla silmeye basilmasin. */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--gecis), color var(--gecis),
+        background var(--gecis);
+    }
+
+    /* Fareyle uzerine gelince ya da klavyeyle odaklaninca ortaya cikar */
+    .gecmis-satir:hover .gecmis-sil,
+    .gecmis-satir:focus-within .gecmis-sil {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gecmis-sil:hover {
+      background: var(--surface);
+      color: var(--danger);
+    }
+
+    /* Ilk basis onay ister: tek tiklamayla sohbet kaybolmasin */
+    .gecmis-sil.onay {
+      opacity: 1;
+      pointer-events: auto;
+      width: auto;
+      padding: 3px 8px;
+      border: 1px solid var(--danger);
+      background: var(--surface);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     /* ---------- Sag panel: sohbet ---------- */
     .sohbet-kart {
       display: flex;
@@ -639,6 +701,7 @@
     const BASLIK_UZUNLUK = 42;
 
     let sohbetler = [];
+    let silOnayId = null; // sil tusuna bir kez basilan sohbet ("Sil?" durumu)
     let aktifId = null; // null -> henuz ilk sorusu sorulmamis yeni sohbet
     let mesajlar = []; // aktif sohbetin mesaj dizisi (ayni nesne, kopya degil)
     let bekliyor = false;
@@ -662,9 +725,10 @@
     }
 
     // ---------- Sohbet deposu ----------
-    function kaydet() {
-      const s = sohbetler.find((x) => x.id === aktifId);
-      if (s) s.guncelleme = Date.now();
+    // Yalnizca diske yazar, zaman damgasina dokunmaz. Silme bunu dogrudan
+    // cagiriyor: kaydet() acik sohbetin damgasini tazeledigi icin, listeden
+    // baska bir sohbeti silmek acik sohbeti gereksiz yere basa tasirdi.
+    function depoyaYaz() {
       try {
         localStorage.setItem(DEPO_ANAHTARI, JSON.stringify(sohbetler));
       } catch (hata) {
@@ -675,9 +739,28 @@
             a.guncelleme < b.guncelleme ? a : b
           );
           sohbetler = sohbetler.filter((x) => x !== enEski);
-          kaydet();
+          depoyaYaz();
         }
       }
+    }
+
+    function kaydet() {
+      const s = sohbetler.find((x) => x.id === aktifId);
+      if (s) s.guncelleme = Date.now();
+      depoyaYaz();
+    }
+
+    // Sohbeti listeden ve depodan kaldirir. Acik olan sohbet silinirse
+    // bos ekrana donulur ("+ Yeni soru" ile ayni durum).
+    function sohbetiSil(id) {
+      sohbetler = sohbetler.filter((s) => s.id !== id);
+      silOnayId = null;
+      if (aktifId === id) {
+        aktifId = null;
+        mesajlar = [];
+      }
+      depoyaYaz();
+      ciz();
     }
 
     function yukle() {
@@ -861,17 +944,27 @@
     function sohbetleriCiz() {
       const liste = sirali();
       gecmisListeEl.innerHTML = liste
-        .map(
-          (s) => `<button class="gecmis-oge${s.id === aktifId ? " aktif" : ""}"
-                 data-id="${kacis(s.id)}" title="${kacis(s.baslik)}">${kacis(
+        .map((s) => {
+          const onayda = s.id === silOnayId;
+          return `<div class="gecmis-satir">
+              <button class="gecmis-oge${s.id === aktifId ? " aktif" : ""}"
+                data-id="${kacis(s.id)}" title="${kacis(s.baslik)}">${kacis(
             s.baslik
-          )}</button>`
-        )
+          )}</button>
+              <button class="gecmis-sil${onayda ? " onay" : ""}"
+                data-sil="${kacis(s.id)}"
+                title="${onayda ? "Silmek için tekrar bas" : "Sohbeti sil"}"
+                aria-label="Sohbeti sil: ${kacis(s.baslik)}">${
+            onayda ? "Sil?" : "×"
+          }</button>
+            </div>`;
+        })
         .join("");
       gecmisBosEl.style.display = liste.length ? "none" : "";
     }
 
     function ciz() {
+      silOnayId = null; // tam cizimde bekleyen "Sil?" kendiliginden iptal olur
       sohbetleriCiz();
       let html = "";
 
@@ -984,17 +1077,42 @@
       }
     });
 
-    // Gecmisten sohbet secme. Cevap beklenirken kilitli: aksi halde gelen cevap
-    // araya girip yanlis sohbetin icine yazilirdi.
+    // Gecmisten sohbet secme ve silme. Cevap beklenirken ikisi de kilitli:
+    // aksi halde gelen cevap araya girip yanlis sohbetin icine yazilirdi ya da
+    // yaziladigi sohbet silinmis olurdu.
     gecmisListeEl.addEventListener("click", (e) => {
+      if (bekliyor) return;
+
+      const sil = e.target.closest(".gecmis-sil");
+      if (sil) {
+        // Iki adim: ilk basis "Sil?" der, ikincisi gercekten siler.
+        // Tarayici confirm() kutusu yerine boyle: tasarim dilinin icinde kaliyor.
+        const id = sil.dataset.sil;
+        if (silOnayId !== id) {
+          silOnayId = id;
+          sohbetleriCiz();
+        } else {
+          sohbetiSil(id);
+        }
+        return;
+      }
+
       const oge = e.target.closest(".gecmis-oge");
-      if (!oge || bekliyor) return;
+      if (!oge) return;
       const s = sohbetler.find((x) => x.id === oge.dataset.id);
       if (!s) return;
       aktifId = s.id;
       mesajlar = s.mesajlar;
       ciz();
       soruInput.focus();
+    });
+
+    // Baska bir yere tiklanirsa "Sil?" durumu kendiliginden iptal olur.
+    document.addEventListener("click", (e) => {
+      if (silOnayId && !e.target.closest(".gecmis-sil")) {
+        silOnayId = null;
+        sohbetleriCiz();
+      }
     });
 
     // Yeni sohbet: liste silinmiyor, sadece bos bir ekrana geciliyor.
