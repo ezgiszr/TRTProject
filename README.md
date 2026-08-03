@@ -26,6 +26,7 @@ istek gitmez, belgeler bilgisayardan çıkmaz.
 - [Kurulum](#kurulum)
 - [Çalıştırma](#çalıştırma)
 - [Uygulamayı kullanma](#uygulamayı-kullanma)
+- [Ne kadar sürer](#ne-kadar-sürer)
 - [Ortam değişkenleri](#ortam-değişkenleri)
 - [Sorun giderme](#sorun-giderme)
 - [Proje yapısı](#proje-yapısı)
@@ -199,14 +200,24 @@ pip install paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/
 
 ## Çalıştırma
 
-**1. Ollama'nın açık olduğundan emin ol.** Windows'ta genelde arka planda zaten çalışır;
-değilse Başlat menüsünden Ollama'yı aç ya da terminalde:
+Uygulama **iki ayrı sunucunun aynı anda çalışmasını** ister: modelleri çalıştıran Ollama ve
+uygulamanın kendi sunucusu. Bu yüzden genelde **iki terminal** kullanılır.
+
+**1. Ollama.** Windows'ta kurulumdan sonra arka planda kendiliğinden çalışır (saatin
+yanında simgesi görünür); bu durumda ekstra bir şey yapmana gerek yok. Çalışmıyorsa bir
+terminalde:
 
 ```bash
 ollama serve
 ```
 
-**2. Sunucuyu başlat.** Sanal ortam etkinken, **`app` klasörünün içinden**:
+> **Bu komut hiçbir şey açmaz.** `ollama serve` bir arka plan servisidir; penceresi,
+> arayüzü ya da web sayfası yoktur. Çalıştığı terminali meşgul eder ve log basmaya devam
+> eder — takılmış değildir, çalışıyor demektir. O terminali **açık bırak** ve uygulama için
+> **yeni bir terminal aç**.
+
+**2. Uygulama sunucusu.** İkinci terminalde, sanal ortam etkinken, **`app` klasörünün
+içinden**:
 
 ```bash
 cd app
@@ -225,12 +236,14 @@ Sanal ortamı etkinleştirmeden çalıştırmak istersen (Windows):
 ..\venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-**3. Tarayıcıda aç:** <http://127.0.0.1:8000>
+**3. Tarayıcıyı sen aç.** Terminalde `Uvicorn running on http://127.0.0.1:8000` satırını
+gördüğünde sunucu hazırdır, ama **tarayıcı kendiliğinden açılmaz** — adresi elle yazman
+gerekir: <http://127.0.0.1:8000>
 
 Yönetim ekranı: <http://127.0.0.1:8000/static/admin.html> ·
 API dokümantasyonu: <http://127.0.0.1:8000/docs>
 
-Durdurmak için terminalde `Ctrl+C`.
+Durdurmak için uygulamanın çalıştığı terminalde `Ctrl+C`.
 
 ---
 
@@ -251,6 +264,30 @@ Depo ilk klonlandığında vektör deposu **boştur**; hiçbir belge yoktur. Sı
 
 ---
 
+## Ne kadar sürer
+
+Aşağıdaki süreler NVIDIA GPU'lu bir makinede ölçüldü (her iki model de GPU'da):
+
+| İşlem | Süre |
+|---|---|
+| Sunucunun açılması | ~7 sn |
+| Sayfanın yüklenmesi | 0,1 sn |
+| Belge listesi (ilk çağrı) | ~2 sn, sonrakiler 0,3 sn |
+| **İlk soru** | **~28 sn** |
+| **Sonraki sorular** | **~11 sn** |
+| Belge yükleme + OCR (ilk kez) | belge başına dakikalar |
+| Aynı belgeyi yeniden yükleme | saniyeler (OCR önbellekten) |
+
+**İlk sorunun uzun sürmesinin sebebi model yüklemedir.** Ollama, modelleri ilk istek gelene
+kadar belleğe almaz; `qwen3:4b` (~3,9 GB) ve `bge-m3` (~0,7 GB) o anda yüklenir. Bu yaklaşık
+17 saniye tutar, kalanı gerçek cevap üretimidir.
+
+**Ollama, 5 dakika kullanılmayan modeli bellekten atar.** Aradan zaman geçtikten sonraki ilk
+soru yine ~28 saniye sürer. Sunum yapacaksan hemen öncesinde bir "ısıtma" sorusu sor —
+sonraki sorular ~11 saniyeye iner.
+
+GPU yoksa bu süreler belirgin şekilde artar.
+
 ## Ortam değişkenleri
 
 | Değişken | Varsayılan | Açıklama |
@@ -267,6 +304,13 @@ $env:OCR_DEVICE = "cpu"
 ---
 
 ## Sorun giderme
+
+### `ollama serve` çalıştırdım ama hiçbir şey açılmadı
+
+Doğru davranış bu, hata değil. Ollama'nın arayüzü yoktur: komut terminali meşgul eder,
+log basar ve orada bekler. Uygulamayı görmek için **ikinci bir terminalde** uygulama
+sunucusunu da başlatman (bkz. [Çalıştırma](#çalıştırma)) ve tarayıcıda
+<http://127.0.0.1:8000> adresini **elle** açman gerekir.
 
 ### Ollama kapalı
 
