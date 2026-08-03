@@ -356,6 +356,36 @@
       font-weight: 600;
     }
 
+    /* Markdown karsiliklari: balonun kendi bosluk ritmine oturtuluyor,
+       son ogenin alt bosluğu balonun ic dolgusuyla toplanmasin diye siliniyor. */
+    .balon-govde p {
+      margin: 0 0 10px;
+    }
+
+    .balon-govde ul,
+    .balon-govde ol {
+      margin: 0 0 10px;
+      padding-left: 22px;
+    }
+
+    .balon-govde li {
+      margin-bottom: 5px;
+    }
+
+    .balon-govde > :last-child,
+    .balon-govde li:last-child {
+      margin-bottom: 0;
+    }
+
+    .balon-govde code {
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+
     /* Kaynak cipleri */
     .kaynaklar {
       display: flex;
@@ -710,9 +740,70 @@
       });
     }
 
-    // Metin zaten kacirilmis olmali; burada yalnizca satir sonlari <br> oluyor.
+    // Model markdown uretiyor (kalin, madde/numarali liste); guvenli bir alt
+    // kumesi burada isleniyor. SIRA onemli: once kacis() butun HTML'i kacirir,
+    // sonra yalnizca bizim urettigimiz etiketler eklenir -> model ciktisi
+    // sayfaya kendi HTML'ini sokamaz.
     function govdeBicimle(metin) {
-      return kacis(metin).replace(/\n/g, "<br>");
+      const vurgu = (s) =>
+        s
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      let html = "";
+      let liste = null; // acik olan liste etiketi: "ul" | "ol" | null
+      let paragraf = []; // ardisik duz satirlar tek paragrafta toplanir
+
+      const paragrafiKapat = () => {
+        if (paragraf.length) {
+          html += `<p>${paragraf.join("<br>")}</p>`;
+          paragraf = [];
+        }
+      };
+      const listeyiKapat = () => {
+        if (liste) {
+          html += `</${liste}>`;
+          liste = null;
+        }
+      };
+
+      for (const ham of kacis(metin).split("\n")) {
+        const satir = ham.trim();
+
+        if (!satir) {
+          paragrafiKapat();
+          listeyiKapat();
+          continue;
+        }
+
+        // "- madde" / "* madde"  |  "1. madde"  |  "## baslik"
+        // Bosluk sarti "**kalin**" ile karismalarini onluyor.
+        const madde = satir.match(/^[-*•]\s+(.*)$/);
+        const numarali = satir.match(/^\d+[.)]\s+(.*)$/);
+        const baslik = satir.match(/^#{1,6}\s+(.*)$/);
+
+        if (madde || numarali) {
+          paragrafiKapat();
+          const tur = madde ? "ul" : "ol";
+          if (liste !== tur) {
+            listeyiKapat();
+            html += `<${tur}>`;
+            liste = tur;
+          }
+          html += `<li>${vurgu((madde || numarali)[1])}</li>`;
+        } else if (baslik) {
+          paragrafiKapat();
+          listeyiKapat();
+          html += `<p><strong>${vurgu(baslik[1])}</strong></p>`;
+        } else {
+          listeyiKapat();
+          paragraf.push(vurgu(satir));
+        }
+      }
+
+      paragrafiKapat();
+      listeyiKapat();
+      return html;
     }
 
     // ---------- Cizim ----------
